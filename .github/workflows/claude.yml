@@ -14,6 +14,11 @@ on:
 permissions:
   contents: read
 
+# Stops `bun install` from registering git hooks that would run the full test
+# suite on every commit replayed by a rebase.
+env:
+  LEFTHOOK: "0"
+
 concurrency:
   group: claude-${{ github.event.issue.number || github.event.pull_request.number }}
   cancel-in-progress: false
@@ -46,9 +51,22 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
+      - name: Setup environment
+        uses: $/.github/actions/setup-environment
+
+      - name: Install dependencies
+        uses: $/.github/actions/install-dependencies
+
+      # Rebase commands are allowed only in their exact form: prefix rules such as
+      # `git rebase:*` or `git push:*` would permit `--exec` or `--receive-pack`.
       - name: Run Claude Code
         id: claude
         uses: anthropics/claude-code-action@4fa93a88de49bbef68b10eb15aabedf28ca0e1ed # v1.0.271
         timeout-minutes: 60
+        env:
+          GIT_EDITOR: "true"
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          claude_args: |
+            --allowedTools "Bash(git status),Bash(git diff),Bash(git fetch origin main),Bash(git rebase origin/main),Bash(git rebase --continue),Bash(git rebase --abort),Bash(bun install),Bash(git push --force-with-lease origin HEAD)"
+            --append-system-prompt "Unlike the defaults above, you may rebase a pull request branch onto main when asked. Use exactly: git fetch origin main; git rebase origin/main; resolve conflicts by editing files (for bun.lock, resolve package.json first, then run bun install), git add, git rebase --continue; then git push --force-with-lease origin HEAD. If a conflict cannot be resolved safely, run git rebase --abort and explain why."
