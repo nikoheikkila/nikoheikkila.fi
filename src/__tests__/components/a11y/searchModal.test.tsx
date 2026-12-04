@@ -44,6 +44,6 @@ describe("search modal accessibility", () => {
 		await render(<SearchModal isModalOpen={true} onClose={vi.fn()} query="test" results={results} />);
 
 		const articles = page.getByRole("article").all();
-		expect(articles.length).toBe(2);
+		expect(articles).toHaveLength(2);
 	});
 });
