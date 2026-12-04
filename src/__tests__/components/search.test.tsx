@@ -106,7 +106,7 @@ describe("search modal component", () => {
 		await render(<SearchModal isModalOpen={true} onClose={vi.fn()} query="test" results={results} />);
 
 		const resultElements = page.getByRole("article").all();
-		expect(resultElements.length).toBe(3);
+		expect(resultElements).toHaveLength(3);
 	});
 
 	test("result links have correct href", async () => {
