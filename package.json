@@ -81,7 +81,7 @@
 		"vitest-browser-react": "2.3.0"
 	},
 	"engines": {
-		"node": "v26.13.1"
+		"node": "26.14.0"
 	},
 	"keywords": [
 		"gatsby"
