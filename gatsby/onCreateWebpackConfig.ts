@@ -9,10 +9,8 @@ interface WebpackArgs {
  * Skip source map generation for the production bundle.
  *
  */
-const onCreateWebpackConfig = ({ stage, actions }: WebpackArgs) => {
+export default function onCreateWebpackConfig({ stage, actions }: WebpackArgs) {
 	if (stage === "build-javascript") {
 		actions.setWebpackConfig({ devtool: false });
 	}
-};
-
-export default onCreateWebpackConfig;
+}

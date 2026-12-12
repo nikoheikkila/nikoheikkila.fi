@@ -36,7 +36,7 @@ const Post: React.FC<PostProps> = ({ data, location, pageContext }) => {
 
 	const { previous, next } = pageContext;
 	const datePublished = DateTime.toDisplay(date);
-	const postSlug = slug.slice(1, slug.length - 1);
+	const postSlug = slug.slice(1, -1);
 	const editUrl = `${repository}/edit/main/content/${postSlug}.md`;
 	const historyUrl = `${repository}/commits/main/content/${postSlug}.md`;
 

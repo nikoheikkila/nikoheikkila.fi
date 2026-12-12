@@ -98,7 +98,8 @@ const newPost = async () => {
 			},
 		]);
 	} catch (error) {
-		return console.error(error instanceof Error ? error.message : String(error));
+		console.error(error instanceof Error ? error.message : String(error));
+		return;
 	}
 
 	const { title, type, excerpt, author, cover, date, language } = prompt;
