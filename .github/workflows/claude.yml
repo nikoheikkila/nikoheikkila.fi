@@ -61,7 +61,7 @@ jobs:
       # `git rebase:*` or `git push:*` would permit `--exec` or `--receive-pack`.
       - name: Run Claude Code
         id: claude
-        uses: anthropics/claude-code-action@4fa93a88de49bbef68b10eb15aabedf28ca0e1ed # v1.0.271
+        uses: anthropics/claude-code-action@55f40d5a5f8e26ab89392273c9ba4aa91db07a19 # v1.0.295
         timeout-minutes: 60
         env:
           GIT_EDITOR: "true"

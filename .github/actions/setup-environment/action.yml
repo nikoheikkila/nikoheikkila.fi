@@ -11,10 +11,10 @@ runs:
   using: composite
   steps:
     - name: Install tools with Mise
-      uses: jdx/mise-action@b44d12e7d0d8ee7461bb893e1b1993500433185b # v5.2.7
+      uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
       with:
         # renovate: datasource=github-releases depName=jdx/mise
-        version: 2026.11.14
+        version: 2026.12.3
         install_args: ${{ inputs.tools }}
         # `workflow_run` jobs share main's cache scope and may handle pull request content, so they only read the cache.
         cache_save: ${{ github.event_name != 'workflow_run' }}

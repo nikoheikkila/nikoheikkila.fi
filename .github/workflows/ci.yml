@@ -82,7 +82,7 @@ jobs:
           version: 1.33.1
 
       - name: Run jactionlint
-        uses: jdx/jactionlint@72c00452809bcca05b8bc12acdcf15dd7a9c1c5e # v2.6.0
+        uses: jdx/jactionlint@78d575f30adb2ba976bff105df28d1c152f2b14e # v2.7.1
         with:
           config-file: .github/actionlint.yml
           profile: pedantic
@@ -162,7 +162,7 @@ jobs:
         uses: $/.github/actions/install-dependencies
 
       - name: Restore Gatsby build output
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: public
           key: gatsby-public-${{ runner.os }}-${{ github.sha }}
@@ -203,7 +203,7 @@ jobs:
 
       - name: Save Gatsby build output
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: public
           key: gatsby-public-${{ runner.os }}-${{ github.sha }}
