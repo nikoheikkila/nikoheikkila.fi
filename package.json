@@ -71,7 +71,7 @@
 		"@vitest/coverage-v8": "5.1.2",
 		"axe-core": "4.14.1",
 		"happy-dom": "21.0.4",
-		"inquirer": "14.3.2",
+		"inquirer": "15.0.0",
 		"lefthook": "2.3.2",
 		"lighthouse": "13.7.0",
 		"playwright-bdd": "9.2.1",
