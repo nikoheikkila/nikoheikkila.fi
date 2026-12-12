@@ -86,7 +86,7 @@ jobs:
           accountId: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           # No checkout or mise here, so the action installs Wrangler itself. Keep in step with mise.toml.
           # renovate: datasource=npm depName=wrangler
-          wranglerVersion: "4.156.0"
+          wranglerVersion: "4.172.1"
           command: >-
             preview delete --worker-name ${{ vars.PREVIEW_WORKER_NAME }}
             --name pr-${{ env.PR_NUMBER }} --skip-confirmation

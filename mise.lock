@@ -109,10 +109,10 @@ checksum = "sha256:1c65aaa7d4f1a86e3448f09c536ea45f6e23e2ef472390eee080e9a8deb9a
 url = "https://nodejs.org/dist/v26.14.0/node-v26.14.0-darwin-arm64.tar.gz"
 
 [[tools."npm:wrangler"]]
-version = "4.156.0"
-aube = { path = ".mise/locks/npm-wrangler/4.156.0", digest = "sha256:4fd066af414f2ce58e0290ab4377f722438acbe65b2f03d62b39bf97c201590b" }
+version = "4.172.1"
+aube = { path = ".mise/locks/npm-wrangler/4.172.1", digest = "sha256:38d68900e733c25018431a4ba38a6402b2f8e63aa1539d14ae754d5c9ce7a1a6" }
 backend = "npm:wrangler"
-specifiers = ["4.156.0"]
+specifiers = ["4.172.1"]
 
 [tools."npm:wrangler".provenance]
 repository = "github.com/cloudflare/workers-sdk"
