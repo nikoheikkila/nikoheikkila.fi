@@ -93,7 +93,7 @@ const SearchModal: React.FunctionComponent<SearchModalProps> = ({ isModalOpen, r
 
 	useEffect(() => {
 		if (!isModalOpen) {
-			return;
+			return () => null;
 		}
 
 		const handleKeyDown = (e: KeyboardEvent) => {

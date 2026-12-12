@@ -57,6 +57,8 @@ export default defineConfig({
 						if (id.endsWith(".js")) {
 							return { code, map: null, moduleType: "jsx" };
 						}
+
+						return null;
 					},
 				},
 			],

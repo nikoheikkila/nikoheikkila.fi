@@ -4,8 +4,8 @@ interface SchemaArgs {
 	actions: Pick<CreateSchemaCustomizationArgs["actions"], "createTypes">;
 }
 
-const onCreateSchemaCustomization = ({ actions: { createTypes } }: SchemaArgs) =>
-	createTypes(`
+export default function onCreateSchemaCustomization({ actions: { createTypes } }: SchemaArgs) {
+	return createTypes(`
     type SitePage implements Node @dontInfer {
       path: String!
     }
@@ -14,5 +14,4 @@ const onCreateSchemaCustomization = ({ actions: { createTypes } }: SchemaArgs) =
       hero: File @link(from: "fields.hero")
     }
   `);
-
-export default onCreateSchemaCustomization;
+}
