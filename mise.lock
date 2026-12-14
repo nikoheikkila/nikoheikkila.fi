@@ -169,17 +169,17 @@ url = "https://github.com/go-task/task/releases/download/v3.55.0/task_darwin_arm
 url_api = "https://api.github.com/repos/go-task/task/releases/assets/819289228"
 
 [[tools.terraform]]
-version = "1.17.2"
+version = "1.17.3"
 backend = "aqua:hashicorp/terraform"
-specifiers = ["1.17.2"]
+specifiers = ["1.17.3"]
 
 [tools.terraform."platforms.linux-x64"]
-checksum = "sha256:e6f16b2f0b137ee5729caa8c4e79a3bae4ee261acd198a1fcfa8584a6296605b"
-url = "https://releases.hashicorp.com/terraform/1.17.2/terraform_1.17.2_linux_amd64.zip"
+checksum = "sha256:c020da3e2b9e6ab1484119034bfe4233aa2b1669fc10e2455edded020ccd0510"
+url = "https://releases.hashicorp.com/terraform/1.17.3/terraform_1.17.3_linux_amd64.zip"
 
 [tools.terraform."platforms.macos-arm64"]
-checksum = "sha256:da0c7ef278a911347862758e7573a5907365e66485c2637cf5c217c5e227992e"
-url = "https://releases.hashicorp.com/terraform/1.17.2/terraform_1.17.2_darwin_arm64.zip"
+checksum = "sha256:1ec818694f4905a016f34daf131ea6e8a058d1c8fb031eca3b63a19d1f22d184"
+url = "https://releases.hashicorp.com/terraform/1.17.3/terraform_1.17.3_darwin_arm64.zip"
 
 [[tools.vale]]
 version = "3.29.0"

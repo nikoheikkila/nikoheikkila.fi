@@ -2,7 +2,7 @@
 # Manages zone, DNS, R2 storage, and Workers custom domains
 
 terraform {
-  required_version = "1.17.2"
+  required_version = "1.17.3"
 
   required_providers {
     cloudflare = {
