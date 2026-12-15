@@ -56,6 +56,19 @@
 				'#\\s*renovate:\\s*datasource=(?<datasource>\\S+)\\s+depName=(?<depName>\\S+)\\s+[\\w-]+:\\s*["\']?(?<currentValue>[^\\s"\']+)',
 			],
 		},
+		{
+			customType: 'regex',
+			description: 'Update the OpenTofu required_version, which the terraform manager reads as hashicorp/terraform',
+			managerFilePatterns: [
+				'/(^|/)infra/.+\\.tf$/',
+			],
+			matchStrings: [
+				'required_version\\s*=\\s*"(?<currentValue>[^"]+)"',
+			],
+			datasourceTemplate: 'github-releases',
+			depNameTemplate: 'opentofu/opentofu',
+			extractVersionTemplate: '^v(?<version>.+)$',
+		},
 	],
 	packageRules: [
 		{
@@ -152,11 +165,21 @@
 			groupName: 'GitHub Actions',
 		},
 		{
-			description: 'Keep the mise Terraform pin and required_version in step',
+			description: 'Keep the mise OpenTofu pin and required_version in step',
 			matchPackageNames: [
-				'hashicorp/terraform',
+				'opentofu/opentofu',
 			],
-			groupName: 'Terraform CLI',
+			groupName: 'OpenTofu CLI',
+		},
+		{
+			description: 'The terraform manager reads required_version as hashicorp/terraform; the custom regex manager updates it instead',
+			matchManagers: [
+				'terraform',
+			],
+			matchDepTypes: [
+				'required_version',
+			],
+			enabled: false,
 		},
 		{
 			description: 'Keep the mise Zizmor pin, zizmor-action and its version input in step',

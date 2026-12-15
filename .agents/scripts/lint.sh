@@ -68,7 +68,7 @@ js | jsx | ts | tsx | mjs | cjs | json | jsonc | css | graphql | gql | svelte | 
 	run_check bunx biome check "$FILE_PATH"
 	;;
 tf | tfvars)
-	run_check terraform fmt -check "$FILE_PATH"
+	run_check tofu fmt -check "$FILE_PATH"
 	;;
 sh | bash)
 	run_check shellcheck "$FILE_PATH"

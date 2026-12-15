@@ -247,15 +247,15 @@ jobs:
           BROWSER: ${{ matrix.browser }}
         run: task test:e2e args="--with-deps $BROWSER ffmpeg" -- --project="$BROWSER"
 
-  terraform_plan:
-    name: Terraform Plan
+  opentofu_plan:
+    name: OpenTofu Plan
     if: >-
       ${{ github.event_name != 'pull_request' ||
       (github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]') }}
     runs-on: ubuntu-26.04
     timeout-minutes: 30
     outputs:
-      needs-apply: ${{ steps.terraform.outputs.needs-apply }}
+      needs-apply: ${{ steps.tofu.outputs.needs-apply }}
 
     steps:
       - name: Checkout repository
@@ -266,13 +266,13 @@ jobs:
       - name: Setup environment
         uses: $/.github/actions/setup-environment
         with:
-          tools: terraform jq
+          tools: opentofu jq
 
       # Read-only repository secrets: the plan runs for pull requests, which the
       # `prod` environment never admits.
       - name: Plan infrastructure
-        id: terraform
-        uses: $/.github/actions/terraform/plan
+        id: tofu
+        uses: $/.github/actions/opentofu/plan
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_READ_API_TOKEN }} # zizmor: ignore[secrets-outside-env]
           AWS_ACCESS_KEY_ID: ${{ secrets.R2_STATE_READ_ACCESS_KEY_ID }} # zizmor: ignore[secrets-outside-env]
@@ -291,7 +291,7 @@ jobs:
     if: >-
       ${{ github.event_name == 'pull_request' &&
       github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]' }}
-    needs: [unit_tests, workflow_audit, component_tests, mutation_tests, acceptance_tests, terraform_plan]
+    needs: [unit_tests, workflow_audit, component_tests, mutation_tests, acceptance_tests, opentofu_plan]
     # Shared with preview-cleanup.yml, so a deploy and a delete of the same preview never overlap.
     concurrency:
       group: deploy-preview-${{ github.event.pull_request.number }}
@@ -368,8 +368,8 @@ jobs:
     name: Deploy Infrastructure
     if: >-
       ${{ github.event_name != 'pull_request' && github.ref_name == 'main' &&
-      needs.terraform_plan.outputs.needs-apply == 'true' }}
-    needs: [unit_tests, component_tests, mutation_tests, acceptance_tests, terraform_plan]
+      needs.opentofu_plan.outputs.needs-apply == 'true' }}
+    needs: [unit_tests, component_tests, mutation_tests, acceptance_tests, opentofu_plan]
     runs-on: ubuntu-26.04
     timeout-minutes: 30
     environment: prod
@@ -386,12 +386,12 @@ jobs:
       - name: Setup environment
         uses: $/.github/actions/setup-environment
         with:
-          tools: terraform
+          tools: opentofu
 
       # `cloudflare_workers_custom_domain` only accepts account-wide Workers
       # Scripts Write, so infra/cloudflare uses the broader infra token.
       - name: Deploy infrastructure
-        uses: $/.github/actions/terraform/deploy
+        uses: $/.github/actions/opentofu/deploy
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_INFRA_API_TOKEN }}
           AWS_ACCESS_KEY_ID: ${{ secrets.CLOUDFLARE_R2_ACCESS_KEY_ID }}

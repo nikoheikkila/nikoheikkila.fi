@@ -6,7 +6,7 @@ env:
   GATSBY_CPU_COUNT: logical_cores
 
 includes:
-  terraform:
+  tofu:
     taskfile: ./infra/cloudflare/Taskfile.yml
     dir: ./infra/cloudflare
 
@@ -39,7 +39,7 @@ tasks:
     deps: [install]
     cmds:
       - bunx biome check --write --unsafe .
-      - task: terraform:format
+      - task: tofu:format
 
   typegen:
     desc: Generate GraphQL TypeScript types

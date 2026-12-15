@@ -1,7 +1,7 @@
-name: Terraform plan
+name: OpenTofu plan
 description: >-
-  Checks formatting, validates and plans a Terraform root module, publishes the plan to the job summary and
-  optionally uploads the binary plan as an artifact. Requires terraform and jq on PATH. Provider and backend
+  Checks formatting, validates and plans an OpenTofu root module, publishes the plan to the job summary and
+  optionally uploads the binary plan as an artifact. Requires tofu and jq on PATH. Provider and backend
   credentials are read from the environment of the calling step.
 
 inputs:
@@ -54,11 +54,11 @@ runs:
           if [ -n "$line" ]; then ARGS+=("-var=$line"); fi
         done <<< "$VARS"
 
-        terraform init -input=false
-        terraform fmt -recursive -check
-        terraform validate
+        tofu init -input=false
+        tofu fmt -recursive -check
+        tofu validate
 
-        terraform plan -input=false -detailed-exitcode -lock="$LOCK" -parallelism="$PARALLELISM" -out="$PLAN_FILE" "${ARGS[@]}" && code=0 || code=$?
+        tofu plan -input=false -detailed-exitcode -lock="$LOCK" -parallelism="$PARALLELISM" -out="$PLAN_FILE" "${ARGS[@]}" && code=0 || code=$?
         case "$code" in
           0) echo "needs-apply=false" >> "$GITHUB_OUTPUT" ;;
           2) echo "needs-apply=true" >> "$GITHUB_OUTPUT" ;;
@@ -66,10 +66,10 @@ runs:
         esac
 
         {
-          echo "## Terraform Plan"
+          echo "## OpenTofu Plan"
           echo ""
-          echo "\`\`\`terraform"
-          terraform show -no-color "$PLAN_FILE"
+          echo "\`\`\`hcl"
+          tofu show -no-color "$PLAN_FILE"
           echo "\`\`\`"
         } >> "$GITHUB_STEP_SUMMARY"
 

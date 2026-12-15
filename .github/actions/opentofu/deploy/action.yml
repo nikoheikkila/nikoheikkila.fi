@@ -1,6 +1,6 @@
-name: Terraform deploy
+name: OpenTofu deploy
 description: >-
-  Applies a Terraform root module from a saved plan artifact. Requires terraform on PATH. Provider and backend
+  Applies an OpenTofu root module from a saved plan artifact. Requires tofu on PATH. Provider and backend
   credentials are read from the environment of the calling step.
 
 inputs:
@@ -32,7 +32,7 @@ runs:
     - name: Initialize
       shell: bash
       working-directory: ${{ inputs.working-directory }}
-      run: terraform init -input=false
+      run: tofu init -input=false
 
     - name: Apply
       shell: bash
@@ -43,7 +43,7 @@ runs:
         LOCK_TIMEOUT: ${{ inputs.lock-timeout }}
       run: |
         # A saved plan carries its variables.
-        if ! terraform apply -input=false -lock-timeout="$LOCK_TIMEOUT" -parallelism="$PARALLELISM" "$PLAN_FILE"; then
+        if ! tofu apply -input=false -lock-timeout="$LOCK_TIMEOUT" -parallelism="$PARALLELISM" "$PLAN_FILE"; then
           echo "::error::Applying the saved plan failed. If the state changed after planning, the plan is stale: re-run all jobs to plan again."
           exit 1
         fi

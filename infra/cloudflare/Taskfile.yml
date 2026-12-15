@@ -8,30 +8,30 @@ vars:
 
 tasks:
   format:
-    desc: Format Terraform codebase
+    desc: Format OpenTofu codebase
     cmds:
-      - terraform fmt -recursive
+      - tofu fmt -recursive
 
   validate:
-    desc: Validate Terraform codebase
+    desc: Validate OpenTofu codebase
     cmds:
-      - terraform fmt -recursive -check
-      - terraform validate
+      - tofu fmt -recursive -check
+      - tofu validate
 
   run:
-    desc: Run Terraform commands
+    desc: Run OpenTofu commands
     env:
       # The repository variables CI reads too; locally fetched with gh.
       TF_VAR_account_id:
         sh: gh variable get CLOUDFLARE_ACCOUNT_ID
       TF_VAR_preview_worker_name:
         sh: gh variable get PREVIEW_WORKER_NAME
-    cmd: op run {{ .OP_ARGS }} -- terraform {{ .command }} {{ .CLI_ARGS }}
+    cmd: op run {{ .OP_ARGS }} -- tofu {{ .command }} {{ .CLI_ARGS }}
     requires:
       vars: [command, OP_ARGS]
 
   init:
-    desc: Initialize Terraform (local)
+    desc: Initialize OpenTofu (local)
     run: once
     sources:
       - "./**/*.tf"
@@ -44,7 +44,7 @@ tasks:
       - task: validate
 
   plan:
-    desc: Plan Terraform changes (local)
+    desc: Plan OpenTofu changes (local)
     deps: [init]
     sources:
       - "./**/*.tf"
@@ -58,7 +58,7 @@ tasks:
         command: "plan -out={{ .TFPLAN }}"
 
   deploy:
-    desc: Apply Terraform changes from plan file (local)
+    desc: Apply OpenTofu changes from plan file (local)
     deps: [plan]
     sources:
       - "{{ .TFPLAN }}"

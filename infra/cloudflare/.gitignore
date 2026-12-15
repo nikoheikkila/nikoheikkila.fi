@@ -1,12 +1,12 @@
-# Terraform plan files
+# OpenTofu plan files
 tfplan
 *.tfplan
 
-# Terraform state files (stored in R2 remote backend)
+# OpenTofu state files (stored in R2 remote backend)
 *.tfstate
 *.tfstate.*
 
-# Terraform directory
+# OpenTofu data directory
 .terraform/
 
 # Crash log files
@@ -22,3 +22,4 @@ override.tf.json
 # CLI configuration files
 .terraformrc
 terraform.rc
+.tofurc

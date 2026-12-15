@@ -69,7 +69,7 @@ ignores:
     reason: CLAUDE_CODE_OAUTH_TOKEN is a repository secret; an environment's branch gate would block these runs
   - rule: secrets-outside-env
     file: .github/workflows/ci.yml
-    job: terraform_plan
+    job: opentofu_plan
     reason: read-only tokens for the plan, which runs for pull requests that `prod` never admits
 
 # Controls what permissions are assumed for a caller workflow that declares no

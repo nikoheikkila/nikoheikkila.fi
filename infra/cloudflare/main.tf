@@ -1,8 +1,8 @@
-# Terraform configuration for Cloudflare infrastructure
+# OpenTofu configuration for Cloudflare infrastructure
 # Manages zone, DNS, R2 storage, and Workers custom domains
 
 terraform {
-  required_version = "1.17.3"
+  required_version = "1.13.11"
 
   required_providers {
     cloudflare = {
