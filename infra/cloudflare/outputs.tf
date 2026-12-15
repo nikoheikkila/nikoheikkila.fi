@@ -1,5 +1,5 @@
 # Output values for Cloudflare infrastructure
-# These can be referenced by other Terraform configurations or used in CI/CD pipelines
+# These can be referenced by other OpenTofu configurations or used in CI/CD pipelines
 
 output "zone_id" {
   description = "The zone ID"

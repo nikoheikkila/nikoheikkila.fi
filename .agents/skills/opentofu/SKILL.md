@@ -1,22 +1,22 @@
 ---
-name: terraform
-description: Instructions for managing the Cloudflare infrastructure with Terraform. Use this when you need to work with Terraform or Cloudflare resources.
+name: opentofu
+description: Instructions for managing the Cloudflare infrastructure with OpenTofu. Use this when you need to work with OpenTofu or Cloudflare resources.
 ---
 
-# Infrastructure Management with Terraform
+# Infrastructure Management with OpenTofu
 
-## Terraform Configuration
+## OpenTofu Configuration
 
-Terraform manages the long-lived Cloudflare infrastructure in **one root module, `infra/cloudflare/`**, with remote state:
+OpenTofu manages the long-lived Cloudflare infrastructure in **one root module, `infra/cloudflare/`**, with remote state:
 - **Zone**: Domain configuration for `nikoheikkila.fi`
 - **DNS**: Records defined in YAML (`dns.yml`) for easier maintenance
 - **R2 Storage**: Blog assets bucket with custom domain (`r2.nikoheikkila.fi`)
 - **Workers**: Custom domain mapping (`nikoheikkila.fi` → service `blog`) and the shared placeholder Worker `blog-preview` (previews enabled)
-- **State Backend**: Stored in the Cloudflare R2 bucket `terraform`
+- **State Backend**: Stored in the Cloudflare R2 bucket `terraform` (bucket and key keep their pre-OpenTofu names; providers resolve from `registry.opentofu.org`)
 
-The production Worker `blog` is not Terraform-managed; Terraform only maps the custom domain to it.
+The production Worker `blog` is not OpenTofu-managed; OpenTofu only maps the custom domain to it.
 
-The site is deployed with **Wrangler and Workers static assets**, not Terraform: the Cloudflare provider **cannot upload Workers static assets** (that flow needs an upload-session JWT only Wrangler implements), and it has no Workers Previews resource.
+The site is deployed with **Wrangler and Workers static assets**, not OpenTofu: the Cloudflare provider **cannot upload Workers static assets** (that flow needs an upload-session JWT only Wrangler implements), and it has no Workers Previews resource.
 - **Config**: root `wrangler.jsonc` (Worker `blog`, no `main`; assets from `./public`, `html_handling: "force-trailing-slash"`, `not_found_handling: "404-page"`)
 - **Static files**: `static/_redirects` (`/feed` → `/rss.xml`), `static/_headers` (cache rules) and `static/.assetsignore` (excludes source maps and build stats); Gatsby copies `static/` into `public/`
 - **Previews**: Workers Previews `pr-<n>` of the shared Worker `blog-preview`, deployed and deleted by CI (see "Hosting Model" in `AGENTS.md`).
@@ -30,15 +30,15 @@ The required inputs come from GitHub repository variables: `account_id` from `CL
 
 ## Infrastructure Commands
 
-Run the Terraform module from the repo root via the `terraform:` Taskfile namespace, or from `infra/cloudflare/`:
+Run the OpenTofu module from the repo root via the `tofu:` Taskfile namespace, or from `infra/cloudflare/`:
 
 ```bash
 # Core infrastructure (infra/cloudflare/)
-task terraform:init        # Initialize providers and backend
-task terraform:format      # Format Terraform code
-task terraform:validate    # fmt -check + terraform validate
-task terraform:plan        # Plan infrastructure changes
-task terraform:deploy      # Apply changes (after careful review)
+task tofu:init             # Initialize providers and backend
+task tofu:format           # Format OpenTofu code
+task tofu:validate         # fmt -check + tofu validate
+task tofu:plan             # Plan infrastructure changes
+task tofu:deploy           # Apply changes (after careful review)
 ```
 
 Worker deployments and previews are CI-only, through `cloudflare/wrangler-action`; there are no local site tasks.
@@ -49,13 +49,13 @@ Guardrails to know about:
 
 ### CI deployment flow
 
-Every Terraform run in CI goes through one of two portable composite actions, `.github/actions/terraform/plan` and `/deploy`. They run `terraform` directly, assume `terraform` is on `PATH`, and read provider and backend credentials from the calling step's `env:`. Each `action.yml` documents its inputs; `plan` outputs `needs-apply` (from `-detailed-exitcode`). They are composite actions rather than reusable workflows because GitHub only resolves environment secrets in the job that declares the `environment`, so the calling job declares it and passes the secrets as `env:`; jactionlint's `secrets-outside-env` rejects passing them into a reusable workflow. The calling jobs own everything project-specific: checkout, `setup-environment` (mise), downloading `static-assets`, and the `cloudflare/wrangler-action` steps. Callers: `ci.yml` plans `infra/cloudflare` on every run with read-only repository secrets (`lock: false`), and on `main` Deploy Infrastructure applies the saved plan only when `needs-apply` is `true`, in environment `prod`. The jobs, environments, secrets and trust boundary are described once, under "Hosting Model" in `AGENTS.md`.
+Every OpenTofu run in CI goes through one of two portable composite actions, `.github/actions/opentofu/plan` and `/deploy`. They run `tofu` directly, assume `tofu` is on `PATH`, and read provider and backend credentials from the calling step's `env:`. Each `action.yml` documents its inputs; `plan` outputs `needs-apply` (from `-detailed-exitcode`). They are composite actions rather than reusable workflows because GitHub only resolves environment secrets in the job that declares the `environment`, so the calling job declares it and passes the secrets as `env:`; jactionlint's `secrets-outside-env` rejects passing them into a reusable workflow. The calling jobs own everything project-specific: checkout, `setup-environment` (mise), downloading `static-assets`, and the `cloudflare/wrangler-action` steps. Callers: `ci.yml` plans `infra/cloudflare` on every run with read-only repository secrets (`lock: false`), and on `main` Deploy Infrastructure applies the saved plan only when `needs-apply` is `true`, in environment `prod`. The jobs, environments, secrets and trust boundary are described once, under "Hosting Model" in `AGENTS.md`.
 
 See all commands by running `task -a` in the `infra/cloudflare/` directory.
 
 ## Infrastructure Variables
 
-Terraform variables (all but `account_id` and `preview_worker_name` keep their defaults):
+OpenTofu variables (all but `account_id` and `preview_worker_name` keep their defaults):
 - **`account_id`** (required): CloudFlare account ID (32-char hex), read from the GitHub repository variable `CLOUDFLARE_ACCOUNT_ID` as `TF_VAR_account_id` — CI passes it as step `env:`, and each module's `run` task fetches it with `gh variable get`
 - **`domain`** (optional): Primary domain (default: `nikoheikkila.fi`)
 - **`r2_bucket_name`** (optional): R2 bucket name (default: `blog`)
@@ -80,7 +80,7 @@ All other variables have sensible defaults.
 - Proxied records hide origin IP but require valid SSL
 - Test changes in a preview environment if possible
 
-## Terraform Best Practices
+## OpenTofu Best Practices
 
 ### Code Style
 
@@ -108,8 +108,8 @@ All other variables have sensible defaults.
 - State is stored in R2 backend (no local state)
 - Credentials are managed via 1Password environment variables
 - If state is locked, check for concurrent operations
-- Only force-unlock with extreme caution: `task run -- force-unlock <LOCK_ID>`
-- The backend's `bucket`/`key` values are hardcoded strings, unrelated to the module's local directory path — renaming or relocating a root module directory never requires a state migration or `terraform state mv`; just re-run `terraform init` from the new location and it reattaches to the same remote state
+- Only force-unlock with extreme caution: `task run command='force-unlock <LOCK_ID>'`
+- The backend's `bucket`/`key` values are hardcoded strings, unrelated to the module's local directory path — renaming or relocating a root module directory never requires a state migration or `tofu state mv`; just re-run `tofu init` from the new location and it reattaches to the same remote state
 
 ## Redirect Infrastructure
 
@@ -133,7 +133,7 @@ redirects:
 
 ## Provider Quirks (learned the hard way)
 
-- **Inspecting provider schemas** (`terraform providers schema -json`) requires a fully initialized backend. To probe resource attributes without credentials, create a scratch directory containing only a `terraform { required_providers { ... } }` stub, run `terraform init` there, and dump the schema from it.
+- **Inspecting provider schemas** (`tofu providers schema -json`) requires a fully initialized backend. To probe resource attributes without credentials, create a scratch directory containing only a `terraform { required_providers { ... } }` stub, run `tofu init` there, and dump the schema from it.
 - **Cloudflare strips `ETag` from 200 `text/html` responses at the edge**: static assets keep their etags and conditional requests still work. Production behaves identically — this is not a bug to chase.
 
 ## Infrastructure Troubleshooting
@@ -162,7 +162,7 @@ redirects:
 
 - Wait for concurrent operations to complete
 - Check if any GitHub Actions workflows are running with `gh run list`
-- Last resort: `task run -- force-unlock <LOCK_ID>`
+- Last resort: `task run command='force-unlock <LOCK_ID>'`
 
 ### Scenario: Can't Authenticate with Cloudflare API
 
@@ -171,11 +171,11 @@ redirects:
 - Check `CLOUDFLARE_API_TOKEN` has sufficient permissions
 - Verify R2 credentials for state backend access
 
-### Scenario: Terraform Artifacts Show Up as Untracked After Restructuring
+### Scenario: OpenTofu Artifacts Show Up as Untracked After Restructuring
 
 - `.gitignore` patterns without a leading/middle slash (e.g. `tfplan`, `.terraform/`) cascade into every subdirectory below the `.gitignore` file itself — including a sibling module that merely happens to be nested underneath it at the time.
 - If that `.gitignore` moves (e.g. as part of relocating the module directory that owns it) while a sibling module stays put, the sibling silently loses ignore coverage the moment it's no longer nested underneath — its `.terraform/`, `tfplan`, and compiled bundles start showing as untracked.
-- Fix: give every Terraform root module directory (`infra/cloudflare/`) its own `.gitignore` with the standard artifact patterns (`tfplan`, `*.tfplan`, `*.tfstate*`, `.terraform/`, crash logs, override files, `.terraformrc`) rather than relying on a parent's file to cascade down.
+- Fix: give every OpenTofu root module directory (`infra/cloudflare/`) its own `.gitignore` with the standard artifact patterns (`tfplan`, `*.tfplan`, `*.tfstate*`, `.terraform/`, crash logs, override files, `.terraformrc`) rather than relying on a parent's file to cascade down.
 
 ### Infrastructure Outputs
 
@@ -183,7 +183,7 @@ View infrastructure outputs:
 
 ```bash
 cd infra/cloudflare/
-task run -- output
+task run command=output
 ```
 
 Available outputs:

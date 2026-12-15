@@ -32,11 +32,11 @@ Run a single layer with `task test:unit`, `task test:component`, `task test:muta
 
 Content and code changes follow the workflow below:
 
-![Delivery Pipeline: pull requests, pushes to main and manual runs start unit tests, component tests on three browsers, mutation tests, the Terraform plan and the build in parallel; the build feeds acceptance tests on three browsers. When all pass the pull request is mergeable. Pull requests from this repository then deploy the build to a Workers Preview with the Wrangler GitHub Action and run a Lighthouse audit; Preview Cleanup deletes the preview when the pull request closes. Pushes to main deploy the infrastructure only when the plan has changes, then production with the Wrangler GitHub Action, then run a Lighthouse audit.](docs/ci-flow.svg)
+![Delivery Pipeline: pull requests, pushes to main and manual runs start unit tests, component tests on three browsers, mutation tests, the OpenTofu plan and the build in parallel; the build feeds acceptance tests on three browsers. When all pass the pull request is mergeable. Pull requests from this repository then deploy the build to a Workers Preview with the Wrangler GitHub Action and run a Lighthouse audit; Preview Cleanup deletes the preview when the pull request closes. Pushes to main deploy the infrastructure only when the plan has changes, then production with the Wrangler GitHub Action, then run a Lighthouse audit.](docs/ci-flow.svg)
 
-Every Terraform run goes through one of two composite actions:
+Every OpenTofu run goes through one of two composite actions:
 
-![Terraform deployment overview, two rows from trigger to Terraform action to target to result. Every pull request and push to main runs a read-only plan of the core infrastructure and reports whether changes need applying. A push to main applies the saved plan to the core infrastructure when it has changes, so it matches the reviewed plan. The site itself is deployed with Wrangler, outside these actions.](docs/terraform-flow.svg)
+![OpenTofu deployment overview, two rows from trigger to OpenTofu action to target to result. Every pull request and push to main runs a read-only plan of the core infrastructure and reports whether changes need applying. A push to main applies the saved plan to the core infrastructure when it has changes, so it matches the reviewed plan. The site itself is deployed with Wrangler, outside these actions.](docs/opentofu-flow.svg)
 
 ## 👤 Author
 

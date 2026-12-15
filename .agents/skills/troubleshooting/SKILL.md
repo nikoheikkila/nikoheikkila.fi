@@ -1,6 +1,6 @@
 ---
 name: troubleshooting
-description: Known gotchas for GraphQL/type generation, GatsbyImage+flexbox, FlexSearch version constraints, dev server issues, and CI/deployment surprises (silently skipped PR workflows, stripped ETag headers, Terraform quirks). Load when debugging a build, layout, dev server, or CI/deployment problem in this repo.
+description: Known gotchas for GraphQL/type generation, GatsbyImage+flexbox, FlexSearch version constraints, dev server issues, and CI/deployment surprises (silently skipped PR workflows, stripped ETag headers, OpenTofu quirks). Load when debugging a build, layout, dev server, or CI/deployment problem in this repo.
 ---
 
 ### Common Build Issues
@@ -25,5 +25,5 @@ description: Known gotchas for GraphQL/type generation, GatsbyImage+flexbox, Fle
 
 -   **PR workflows silently missing**: when a pull request has merge conflicts, GitHub cannot create the merge ref and `pull_request` workflows do not run at all — no failure, just absence (only default-setup CodeQL checks appear). Check `gh pr view <n> --json mergeable` before debugging anything else.
 -   **Missing `ETag` on HTML responses**: Cloudflare strips `ETag` from 200 `text/html` responses at the edge on both previews and production. Static assets keep their etags and conditional requests still work — this is expected, not a bug.
--   **Terraform provider quirks**: documented in the terraform skill.
--   **Relocating a Terraform module directory can silently un-ignore its artifacts**: a `.gitignore`'s unanchored patterns (e.g. `tfplan`, `.terraform/`) only cascade into directories actually nested underneath it. Moving the module that owns the `.gitignore` away from a sibling module leaves that sibling's build artifacts untracked — every root module directory needs its own `.gitignore`.
+-   **OpenTofu provider quirks**: documented in the opentofu skill.
+-   **Relocating an OpenTofu module directory can silently un-ignore its artifacts**: a `.gitignore`'s unanchored patterns (e.g. `tfplan`, `.terraform/`) only cascade into directories actually nested underneath it. Moving the module that owns the `.gitignore` away from a sibling module leaves that sibling's build artifacts untracked — every root module directory needs its own `.gitignore`.

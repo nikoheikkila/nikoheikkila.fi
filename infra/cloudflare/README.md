@@ -2,7 +2,7 @@
 
 ## Overview
 
-This directory contains Terraform configuration for managing the complete Cloudflare infrastructure for `nikoheikkila.fi`, including DNS records and Workers custom domains.
+This directory contains OpenTofu configuration for managing the complete Cloudflare infrastructure for `nikoheikkila.fi`, including DNS records and Workers custom domains.
 
 ## Infrastructure Components
 
@@ -10,31 +10,31 @@ This directory contains Terraform configuration for managing the complete Cloudf
 
 DNS records are managed using a hybrid approach:
 - **Configuration**: YAML file (`dns.yml`) for easy maintenance
-- **Deployment**: Terraform reads YAML and creates Cloudflare DNS records
-- **Zone**: `nikoheikkila.fi` (ID available via `terraform output zone_id`)
+- **Deployment**: OpenTofu reads YAML and creates Cloudflare DNS records
+- **Zone**: `nikoheikkila.fi` (ID available via `tofu output zone_id`)
 
 ### R2 Storage (`r2.tf`)
 
 - **Bucket**: `blog` (jurisdiction: EU)
 - **Location**: EEUR (Eastern Europe)
 - **Purpose**: Object storage for blog assets
-- **Management**: Fully managed via Terraform
-- **Terraform Resource**: `cloudflare_r2_bucket.blog`
+- **Management**: Fully managed via OpenTofu
+- **OpenTofu Resource**: `cloudflare_r2_bucket.blog`
 
 ### Cloudflare Workers (`workers.tf`)
 
 - **Purpose**: Custom domain mapping for the Worker serving the blog
 - **Custom Domain**: `nikoheikkila.fi`
 - **Environment**: `production`
-- **Deployment**: Worker code and static assets are deployed with Wrangler (`wrangler.jsonc` at the repository root); Terraform manages only the custom domain mapping
-- **Terraform Resource**: `cloudflare_workers_custom_domain.blog`
+- **Deployment**: Worker code and static assets are deployed with Wrangler (`wrangler.jsonc` at the repository root); OpenTofu manages only the custom domain mapping
+- **OpenTofu Resource**: `cloudflare_workers_custom_domain.blog`
 
 ### Preview Worker (`workers.tf`)
 
 - **Purpose**: Shared placeholder Worker (`preview_worker_name`, `blog-preview`) that hosts every pull request preview
-- **Deployment**: Terraform creates it with a placeholder script that never serves a preview; Wrangler creates each Workers Preview `pr-<n>` of it
+- **Deployment**: OpenTofu creates it with a placeholder script that never serves a preview; Wrangler creates each Workers Preview `pr-<n>` of it
 - **Previews**: the workers.dev subdomain and preview URLs are enabled on the Worker
-- **Terraform Resources**: `cloudflare_workers_script.preview`, `cloudflare_workers_script_subdomain.preview`
+- **OpenTofu Resources**: `cloudflare_workers_script.preview`, `cloudflare_workers_script_subdomain.preview`
 
 ### Site Deployment (Wrangler)
 
@@ -48,9 +48,9 @@ The built static site is deployed with Wrangler and Workers static assets, outsi
 ### DNS Records
 
 - **Configuration**: Edit `dns.yml` to add/modify/remove DNS records
-- **Deployment**: Apply via Terraform
+- **Deployment**: Apply via OpenTofu
 - **Format**: YAML for human-friendly editing
-- **Validation**: Terraform validates configuration before applying
+- **Validation**: OpenTofu validates configuration before applying
 
 ### Worker Code & Configuration
 
@@ -60,13 +60,13 @@ The built static site is deployed with Wrangler and Workers static assets, outsi
 
 ### Worker Infrastructure (Custom Domains)
 
-- **Managed via**: Terraform (`workers.tf`)
+- **Managed via**: OpenTofu (`workers.tf`)
 - **Purpose**: Track custom domain mapping in IaC
 - **Deployment**: `task deploy` (see Taskfile)
 
 ### R2 Buckets
 
-- **Managed via**: Terraform (`r2.tf`)
+- **Managed via**: OpenTofu (`r2.tf`)
 - **Purpose**: Object storage infrastructure for blog assets
 - **Deployment**: `task deploy` (see Taskfile)
 
@@ -78,9 +78,9 @@ The built static site is deployed with Wrangler and Workers static assets, outsi
 
 2. **No Per-PR State**:
    - Previews are Workers Previews of one shared Worker, so there is no per-pull-request
-     bucket or Terraform workspace to create and destroy
+     bucket or OpenTofu workspace to create and destroy
 
-3. **Wrangler Where Terraform Cannot**:
+3. **Wrangler Where OpenTofu Cannot**:
    - The Cloudflare provider cannot upload Workers static assets (that flow requires
      Wrangler), so the site is deployed with Wrangler
    - The provider also has no Workers Previews resource, so Wrangler creates and deletes
@@ -114,17 +114,17 @@ The following outputs are available after applying the configuration:
 - **`worker_custom_domain`**: Worker custom domain hostname
 - **`dns_record_count`**: Total number of DNS records managed
 
-View outputs with: `task run -- output` or `terraform output`
+View outputs with: `task run command=output` or `tofu output`
 
 ### Secrets Management
 
 All sensitive credentials are managed via **1Password** and referenced from `.env.infra` in the
 repository root:
-- `CLOUDFLARE_API_TOKEN`: the infra API token for the Terraform provider
+- `CLOUDFLARE_API_TOKEN`: the infra API token for the Cloudflare provider
 - `AWS_ACCESS_KEY_ID`: R2 access key for the state backend
 - `AWS_SECRET_ACCESS_KEY`: R2 secret key for the state backend
 
-Commands are executed through `task run command='<terraform args>'`, which wraps them in `op run`.
+Commands are executed through `task run command='<tofu args>'`, which wraps them in `op run`.
 
 ## Common Tasks
 
@@ -135,14 +135,14 @@ All tasks are defined in `Taskfile.yml` for easy execution.
 From project root:
 
 ```bash
-task terraform:init
-task terraform:plan
-task terraform:deploy
+task tofu:init
+task tofu:plan
+task tofu:deploy
 ```
 
 ### CI/CD Pipeline
 
-CI plans this module on every run and applies it on `main` before the site deploys: see `.github/workflows/ci.yml` and the composite action `.github/actions/terraform`.
+CI plans this module on every run and applies it on `main` before the site deploys: see `.github/workflows/ci.yml` and the composite action `.github/actions/opentofu`.
 
 ### DNS Management
 
@@ -164,7 +164,7 @@ Only GitHub Actions deploys the Worker: see "Hosting Model" in [`AGENTS.md`](../
 
 ### State Lock Issues
 
-**⚠️ Use this with CAUTION!** If Terraform state is locked:
+**⚠️ Use this with CAUTION!** If OpenTofu state is locked:
 
 ```bash
 task run command='force-unlock <LOCK_ID>'

@@ -32,7 +32,7 @@ resource "cloudflare_workers_script" "preview" {
 
   # The provider reads the latest uploaded version, i.e. a pull request version
   # from before Workers Previews, so its code and bucket binding would otherwise show as drift
-  # and every apply would overwrite them. Terraform only creates this Worker.
+  # and every apply would overwrite them. OpenTofu only creates this Worker.
   lifecycle {
     ignore_changes = [content, bindings]
   }

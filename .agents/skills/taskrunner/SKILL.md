@@ -25,7 +25,7 @@ task typegen
 # Lint codebase (tsc --noEmit + biome check)
 task lint
 
-# Format and lint codebase (biome check --write + terraform format)
+# Format and lint codebase (biome check --write + tofu format)
 task format
 
 # Run full test suite (lint → unit → component → build → e2e)
@@ -95,21 +95,21 @@ task build   # Verify the site builds successfully with the new content
 
 ## Infrastructure & Deployment Tasks
 
-The Terraform module is exposed as the root-level `terraform:` namespace — no `cd` needed (see the terraform skill for details):
+The OpenTofu module is exposed as the root-level `tofu:` namespace — no `cd` needed (see the opentofu skill for details):
 
 ```bash
 # Core infrastructure (runs in infra/cloudflare/)
-task terraform:validate
-task terraform:plan
-task terraform:deploy
+task tofu:validate
+task tofu:plan
+task tofu:deploy
 ```
 
 Worker deployments and previews run only in GitHub Actions; there are no site tasks.
 
-**Gotcha**: only pass `-- <extra args>` to tasks that run a _single_ command. Multi-command tasks (e.g. `terraform:init`) append `{{.CLI_ARGS}}` to every command they run, so extra flags can break intermediate steps.
+**Gotcha**: only pass `-- <extra args>` to tasks that run a _single_ command. Multi-command tasks (e.g. `tofu:init`) append `{{.CLI_ARGS}}` to every command they run, so extra flags can break intermediate steps.
 
 ### After editing infrastructure
 
 ```bash
-task terraform:validate && task terraform:plan    # Validate and preview changes
+task tofu:validate && task tofu:plan    # Validate and preview changes
 ```
