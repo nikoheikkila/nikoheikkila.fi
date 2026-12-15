@@ -131,8 +131,21 @@ redirects:
 - **DNS conflict filter**: Entries whose `from` key already exists in `dns_config.dns_records` (i.e. `dns.yml`) are excluded from `cloudflare_dns_record.redirects` to prevent duplicate record conflicts. This is how the `www` entry coexists in both files.
 - **`target_url` form**: Use `{ value = "..." }` for static external URLs. Use `{ expression = "concat(\"...\", http.request.uri.path)" }` when `preserve_path: true` to forward the request path. The `preserve_path` field in the YAML controls which form is used.
 
+## Names That Stay `terraform` (Do Not Rename)
+
+OpenTofu was adopted in December 2026 (from Terraform 1.17.3). These names are not leftovers:
+- The R2 state bucket `terraform` and key `terraform.tfstate`: renaming them is a state migration
+- `.terraform/`, `.terraform.lock.hcl`, `tfplan`, `TF_VAR_*`, `.terraformrc` and the HCL `terraform { }` block: OpenTofu uses these names itself
+- Renovate's `terraform` manager name, and `cloudflare/terraform-provider-cloudflare` links
+
+## Version Pinning
+
+`opentofu` in `mise.toml` and `required_version` in `main.tf` are both exact pins and must match, or `tofu` refuses to run. Renovate's `terraform` manager reads `required_version` as `hashicorp/terraform`, so that manager is disabled for `required_version`, and a custom regex manager in `renovate.json5` tracks it as `opentofu/opentofu` in the same `OpenTofu CLI` group as the mise pin. Bump both together.
+
 ## Provider Quirks (learned the hard way)
 
+- **`Backend configuration changed` on the first `tofu init`** in a directory Terraform initialised: the local `.terraform/terraform.tfstate` backend hash differs between the tools. The backend is unchanged, so run `tofu init -reconfigure` (rewrites local metadata only); never `-migrate-state`.
+- **Back up the state before risky state operations** (CLI upgrades, `state mv`, imports): `task tofu:run command='state pull' > <scratchpad>/tfstate.backup`, then check `serial` and `lineage` with `jq`. A Terraform-written state is upgraded to OpenTofu format by the first `tofu apply`; after that only the backup restores it for Terraform.
 - **Inspecting provider schemas** (`tofu providers schema -json`) requires a fully initialized backend. To probe resource attributes without credentials, create a scratch directory containing only a `terraform { required_providers { ... } }` stub, run `tofu init` there, and dump the schema from it.
 - **Cloudflare strips `ETag` from 200 `text/html` responses at the edge**: static assets keep their etags and conditional requests still work. Production behaves identically — this is not a bug to chase.
 
