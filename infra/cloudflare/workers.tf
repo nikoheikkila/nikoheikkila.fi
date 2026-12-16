@@ -29,13 +29,6 @@ resource "cloudflare_workers_script" "preview" {
       fetch: () => new Response("Not found: open a pull request preview URL instead.", { status: 404 }),
     };
   JS
-
-  # The provider reads the latest uploaded version, i.e. a pull request version
-  # from before Workers Previews, so its code and bucket binding would otherwise show as drift
-  # and every apply would overwrite them. OpenTofu only creates this Worker.
-  lifecycle {
-    ignore_changes = [content, bindings]
-  }
 }
 
 # Workers Preview URLs (pr-<n>-blog-preview.<subdomain>.workers.dev) require the
