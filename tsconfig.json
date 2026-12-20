@@ -3,7 +3,7 @@
 		"target": "ESNext",
 		"module": "NodeNext",
 		"jsx": "react",
-		"lib": ["dom", "ES2022"],
+		"lib": ["dom", "ES2022", "ES2024.Promise"],
 		"strict": true,
 		"esModuleInterop": true,
 		"experimentalDecorators": true,
