@@ -46,9 +46,11 @@ expect.extend({
 					runOnly: runOnly ?? { type: "tag", values: DEFAULT_TAGS },
 					...restOptions,
 				}),
-				new Promise<never>((_, reject) => {
+				(() => {
+					const { promise, reject } = Promise.withResolvers<never>();
 					timeoutId = setTimeout(() => reject(new Error("axe-core accessibility scan timed out after 10s")), 10_000);
-				}),
+					return promise;
+				})(),
 			]);
 
 			const { violations } = results;
