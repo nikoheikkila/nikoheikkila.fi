@@ -1,7 +1,7 @@
 # Zizmor configuration. Every ignore documents why the finding is accepted.
 # https://docs.zizmor.sh/configuration/
 rules:
-  # renovate-autofix.yml runs main's code on same-repository Renovate heads; claude.yml needs a non-bot `@claude`.
+  # renovate-autofix.yml runs main's code on same-repository Renovate heads; claude.yml needs a trusted `@claude`.
   dangerous-triggers:
     ignore:
       - renovate-autofix.yml

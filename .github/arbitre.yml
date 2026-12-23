@@ -63,7 +63,7 @@ ignores:
     reason: runs main's code on same-repository Renovate heads and never checks out pull request code
   - rule: dangerous-triggers
     file: .github/workflows/claude.yml
-    reason: gated on `@claude` mentions from non-bot senders
+    reason: gated on `@claude` mentions by owners, members and collaborators
   - rule: secrets-outside-env
     file: .github/workflows/{claude,renovate-autofix}.yml
     reason: CLAUDE_CODE_OAUTH_TOKEN is a repository secret; an environment's branch gate would block these runs

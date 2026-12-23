@@ -26,9 +26,15 @@ concurrency:
 jobs:
   claude:
     name: Run Claude Code
+    # Only trusted authors may start the job: it runs with write permissions and a secret.
+    # `comment` comes first: `issue_comment` payloads also carry the issue and its author.
     if: |-
       ${{
       github.event.sender.type != 'Bot' &&
+      contains(
+        fromJSON('["OWNER","MEMBER","COLLABORATOR"]'),
+        github.event.comment.author_association || github.event.review.author_association || github.event.issue.author_association
+      ) &&
       (
         (github.event_name == 'issue_comment' && contains(github.event.comment.body, '@claude')) ||
         (github.event_name == 'pull_request_review_comment' && contains(github.event.comment.body, '@claude')) ||
