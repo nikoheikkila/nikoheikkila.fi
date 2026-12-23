@@ -28,20 +28,20 @@ tasks:
       - .github/workflows
       - .github/actions
       - .github/zizmor.yml
-      - .github/actionlint.yml
+      - .github/arbitre.yml
     cmds:
-      - task: actionlint
+      - task: arbitre
       - task: zizmor
 
-  actionlint:
-    desc: Lint GitHub Actions workflows with jactionlint
+  arbitre:
+    desc: Lint GitHub Actions workflows with arbitre
     internal: true
     env:
       GITHUB_TOKEN:
         sh: gh auth token
     cmd: >
-      jactionlint
-      --config-file .github/actionlint.yml
+      arbitre
+      --config-file .github/arbitre.yml
       --format oneline
       --online
       --online-token-env=GITHUB_TOKEN
