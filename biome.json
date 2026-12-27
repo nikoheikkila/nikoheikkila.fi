@@ -180,10 +180,12 @@
 								"max": 20
 							}
 						},
-						"noArrayForEach": "off",
 						"noNull": "off",
+						"noSolidEarlyReturn": "off",
 						"noTestHooks": "off",
 						"noSyncMethods": "off",
+						"useAsyncPromiseFunction": "off",
+						"useFormMethod": "off",
 						"noUnusedClasses": "off",
 						"useDescribeFunctionTitle": "off",
 						"useEarlyContinue": "off",
