@@ -60,21 +60,21 @@ url_api = "https://api.github.com/repos/cli/cli/releases/assets/892606479"
 provenance = "github-attestations"
 
 [[tools.harper-cli]]
-version = "3.3.0"
+version = "3.4.0"
 backend = "aqua:Automattic/harper/harper-cli"
-specifiers = ["3.3.0"]
+specifiers = ["3.4.0"]
 
 [tools.harper-cli."platforms.linux-x64"]
-checksum = "sha256:2717831c144fbba3cdad947c273b030621f4195dffce3c999b7010adb8ee1b1f"
+checksum = "sha256:7e6770372e3cb8add29c7923c0c2b8bec95ccb43fcbb5eadf7684caa53c2b98b"
 checksum_source = "mise-versions"
-url = "https://github.com/Automattic/harper/releases/download/v3.3.0/harper-cli-x86_64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/Automattic/harper/releases/assets/765322989"
+url = "https://github.com/Automattic/harper/releases/download/v3.4.0/harper-cli-x86_64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/Automattic/harper/releases/assets/847722951"
 
 [tools.harper-cli."platforms.macos-arm64"]
-checksum = "sha256:4f6ac66c5502debd526fb2217686eef506e361ee92e568f7676617f976b7d0a4"
+checksum = "sha256:e69d900b99db2af761f640e0a5dc5c4fa7c40e0c69846c76e95e40b5ac454800"
 checksum_source = "mise-versions"
-url = "https://github.com/Automattic/harper/releases/download/v3.3.0/harper-cli-aarch64-apple-darwin.tar.gz"
-url_api = "https://api.github.com/repos/Automattic/harper/releases/assets/765319705"
+url = "https://github.com/Automattic/harper/releases/download/v3.4.0/harper-cli-aarch64-apple-darwin.tar.gz"
+url_api = "https://api.github.com/repos/Automattic/harper/releases/assets/847730500"
 
 [[tools.jq]]
 version = "1.8.2"
